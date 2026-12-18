@@ -1,0 +1,229 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ---------- tokens ---------- */
+:root {
+  --bg: #f4f6fb;
+  --surface: #ffffff;
+  --raised: #eef1f8;
+  --line: #e0e5ef;
+  --ink: #0f1b3d;
+  --muted: #5a6580;
+  --faint: #8e97ae;
+  --accent: #2b4eff;
+  --accent-hover: #1f3fe6;
+  --accent-soft: #e6ebff;
+  --on-accent: #ffffff;
+  --yes: #0c9a68;
+  --yes-soft: #e2f5ed;
+  --no: #d93a52;
+  --no-soft: #fbe6e9;
+  --warn: #b7791f;
+  --warn-soft: #fdf3e1;
+  --shadow: 0 1px 2px rgb(15 27 61 / 0.04), 0 8px 24px -12px rgb(15 27 61 / 0.12);
+  --shimmer: rgb(15 27 61 / 0.05);
+  color-scheme: light;
+}
+
+.dark {
+  --bg: #0a1124;
+  --surface: #111a33;
+  --raised: #18233f;
+  --line: #22304f;
+  --ink: #e9eeff;
+  --muted: #95a1c0;
+  --faint: #66739a;
+  --accent: #7189ff;
+  --accent-hover: #8a9dff;
+  --accent-soft: #1c2a5c;
+  --on-accent: #08102a;
+  --yes: #2fd08f;
+  --yes-soft: #0f2c27;
+  --no: #ff6b81;
+  --no-soft: #33182a;
+  --warn: #f0b955;
+  --warn-soft: #2e2516;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 12px 32px -16px rgb(0 0 0 / 0.6);
+  --shimmer: rgb(255 255 255 / 0.05);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-on-accent: var(--on-accent);
+  --color-yes: var(--yes);
+  --color-yes-soft: var(--yes-soft);
+  --color-no: var(--no);
+  --color-no-soft: var(--no-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+}
+
+html {
+  background: var(--bg);
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-feature-settings: "ss01", "cv11";
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+::selection {
+  background: var(--accent-soft);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* ---------- components ---------- */
+@layer components {
+  .card {
+    @apply rounded-2xl border border-line bg-surface p-4;
+    box-shadow: var(--shadow);
+  }
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-on-accent transition-[background-color,transform] duration-150 hover:bg-accent-hover active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100;
+  }
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-line bg-surface px-3 py-2 text-sm font-medium text-ink transition-colors hover:bg-raised disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-yes {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-xl bg-yes-soft px-3 py-2 text-sm font-semibold text-yes transition-[background-color,color,transform] duration-150 hover:bg-yes hover:text-white active:scale-[0.97] dark:hover:text-bg;
+  }
+  .btn-no {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-xl bg-no-soft px-3 py-2 text-sm font-semibold text-no transition-[background-color,color,transform] duration-150 hover:bg-no hover:text-white active:scale-[0.97] dark:hover:text-bg;
+  }
+  .label {
+    @apply text-xs font-medium text-muted;
+  }
+  .num {
+    font-variant-numeric: tabular-nums;
+  }
+  .field {
+    @apply w-full rounded-xl border border-line bg-bg px-3 py-2.5 text-ink outline-none transition-colors placeholder:text-faint focus:border-accent;
+    font-variant-numeric: tabular-nums;
+  }
+  .chip {
+    @apply inline-flex shrink-0 items-center gap-1.5 rounded-full border border-line bg-surface px-3.5 py-1.5 text-sm font-medium text-muted transition-colors hover:text-ink;
+  }
+  .chip[data-active="true"] {
+    @apply border-ink bg-ink text-bg;
+  }
+  .skeleton {
+    @apply relative overflow-hidden rounded-lg bg-raised;
+  }
+  .skeleton::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(90deg, transparent, var(--shimmer), transparent);
+    animation: shimmer 1.4s infinite;
+  }
+}
+
+/* ---------- motion ---------- */
+@keyframes shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes flash-up {
+  0% {
+    color: var(--yes);
+  }
+  100% {
+    color: inherit;
+  }
+}
+@keyframes flash-down {
+  0% {
+    color: var(--no);
+  }
+  100% {
+    color: inherit;
+  }
+}
+@keyframes pulse-dot {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--yes) 50%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 5px transparent;
+  }
+}
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.rise {
+  animation: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.flash-up {
+  animation: flash-up 1.2s ease-out;
+}
+.flash-down {
+  animation: flash-down 1.2s ease-out;
+}
+.live-dot {
+  @apply inline-block size-2 rounded-full bg-yes;
+  animation: pulse-dot 2s infinite;
+}
+.sheet-in {
+  animation: sheet-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.fade-in {
+  animation: fade-in 0.2s ease both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
