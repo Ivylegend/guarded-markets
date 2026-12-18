@@ -2,6 +2,8 @@
 
 > **Testnet only. Unaudited. Do not use with real funds.**
 
+**Repository:** https://github.com/Ivylegend/guarded-markets
+
 Binary price markets on Soroban: *"Will XLM be at or above $0.119 at time T?"* You buy YES or NO with
 a stablecoin, can sell back any time before expiry, and after expiry anyone can settle the market.
 
@@ -58,7 +60,15 @@ npm run dev
 ```
 
 Open http://localhost:3000, connect a testnet wallet (Varial/Freighter, xBull, MetaMask, …; set it
-to **Testnet** and fund it via friendbot), click **Get tUSD**, and trade.
+to **Testnet** and fund it via friendbot), click **Get test dollars**, and trade.
+
+To work on it from a fresh clone:
+
+```bash
+git clone https://github.com/Ivylegend/guarded-markets.git
+cd guarded-markets
+npm run dev
+```
 
 **Run the contract tests:**
 
@@ -108,6 +118,29 @@ See [`.env.example`](.env.example) (deploy script overrides) and [`web/.env.exam
 (frontend: RPC URL, passphrase, contract IDs, and a read-only account used as the source of simulations).
 None of them are secrets. Deploy keys live in the `stellar` CLI keystore, not in the repo.
 
+## The app
+
+The web app is built to make a first prediction feel easy, in the style of Polymarket.
+
+- **Home page hero:** a live countdown to midnight on New Year's Eve, when every market settles. Running totals
+  (volume traded, open markets, cash in play) count up on load. Beside them is the most-traded market, with a
+  24-hour price chart from Reflector, its strike as a dashed line, and Yes/No buttons.
+- **Market grid:** category chips (Bitcoin, Ethereum, Stellar, Stablecoins), search, and sorting by trending,
+  closest calls, long shots or newest. Each card has a chance gauge and Yes/No prices in cents.
+- **Quick trade:** Yes or No on any card opens a trade sheet without leaving the page. It has preset amounts, a
+  live on-chain quote, what you'd win, and 1% slippage protection.
+- **Live oracle prices:** BTC, ETH, XLM and USDC read on-chain from both oracles, with whether they agree or
+  which one is behind. The price flashes when it changes.
+- **Market page:** a large chance figure, the 24-hour chart with strike, spot price, your position and its value
+  at current odds, an oracle-guard panel ("would the guard settle this now?"), and settle/refund/claim actions.
+- **Light and dark mode:** follows your system setting by default; the toggle is in the header.
+- **Loading and caching:** every section has a shimmer placeholder while it loads. Data is fetched with SWR,
+  which de-duplicates requests and refreshes in the background, and is cached in `localStorage`, so a repeat
+  visit renders immediately. After any transaction, the affected market, position and balance refresh on their own.
+- **Transactions:** every transaction shows a toast with a link to its hash on Stellar Expert.
+
+The admin page (`/admin`) is not linked from the header; open it by URL. See [Admin](#admin).
+
 ## Architecture
 
 ```
@@ -117,7 +150,7 @@ contracts/
   market/        complete-set CPMM markets; resolve via guard; claim / refund / LP withdraw
   test-token/    SEP-41 "tUSD" with a rate-limited public faucet (demo collateral)
   mocks/         mock Reflector + RedStone for tests
-web/             Next.js 16 + Tailwind + Stellar Wallets Kit; reads via RPC simulation
+web/             Next.js 16 + Tailwind 4 + Stellar Wallets Kit + SWR + next-themes; reads via RPC simulation
 scripts/         deploy.sh (deploy + seed), resolve.sh
 docs/            PLAN.md, ORACLES.md (verified oracle interfaces), DESIGN.md (mechanism + invariants)
 ```
@@ -153,8 +186,10 @@ docs/            PLAN.md, ORACLES.md (verified oracle interfaces), DESIGN.md (me
 - Oracle guard reading **real** Reflector and RedStone testnet feeds (median, staleness, divergence, post-expiry rule)
 - Permissionless resolve that reports guard rejections without reverting; retry; refund after timeout
 - Claim, refund claims, LP withdrawal; pause switch (trading only); events for every state change
-- Frontend: market list, detail (odds, countdown, position), buy/sell, resolve/cancel/claim, live
-  oracle panel with per-source status, median, spread, and "would the guard pass now?"; tx hashes with explorer links
+- Frontend: home page with countdown hero, featured market chart, filterable market grid and quick-trade
+  sheet; market page with 24h Reflector price chart, position, buy/sell, resolve/cancel/claim, and a live
+  oracle panel with per-source status, median, spread, and "would the guard pass now?"; light/dark theme;
+  SWR caching with loading placeholders; tx hashes with explorer links
 - One-command deploy + seed script
 
 **Mocked / substituted**
@@ -171,7 +206,8 @@ docs/            PLAN.md, ORACLES.md (verified oracle interfaces), DESIGN.md (me
   drift. A keeper bot to resolve promptly is not included.
 - Market creation is admin-only. There are no third-party LPs (the creator is the only LP).
 - Markets can only use assets both oracles serve on testnet (XLM, BTC, ETH, USDC). Event markets (sports, elections) are out of scope: the guard is for prices.
-- No indexer or backend, so there is no price history chart.
+- No indexer or backend. The price chart covers only the last 24 hours, read from Reflector's on-chain history
+  (it keeps 24 hours). The odds have no history chart, since past pool states aren't stored anywhere.
 - Wallet signing was tested via the `stellar` CLI, and the UI flows were built against the same calls. Browser
   wallet signing should be smoke-tested with each wallet before a demo.
 - **No audit.**
