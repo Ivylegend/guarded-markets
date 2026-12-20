@@ -3,7 +3,7 @@
   "private": true,
   "scripts": {
     "dev": "[ -f web/.env.local ] || cp web/.env.example web/.env.local; [ -d web/node_modules ] || npm --prefix web ci; npm --prefix web run dev",
-    "build": "npm --prefix web run build",
+    "build": "[ -f web/.env.local ] || cp web/.env.example web/.env.local; [ -d web/node_modules ] || npm --prefix web ci; npm --prefix web run build",
     "test": "cargo test",
     "deploy": "./scripts/deploy.sh"
   }

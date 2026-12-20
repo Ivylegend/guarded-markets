@@ -33,7 +33,19 @@ Year's Eve (UTC+1)**, seeded with trades from three trader accounts.
 
 ### Sample transactions
 
-These are from the v1 deployment (market `CAY2KFSZ…34PR`, guard `CBE2MQ7I…4N3V`, tUSD `CB4SCEG3…32K5`),
+**Current deployment (v2):** these created the markets you see in the app.
+
+| Action | Tx |
+|--------|----|
+| Initialise market contract (admin, guard, pause flag) | [`065acf1a…`](https://stellar.expert/explorer/testnet/tx/065acf1a562e9c6b79843c84084a729d6fdf12a82156ef90efaad444172f7462) |
+| Create market #0 (first of 9, 1,000 tUSD liquidity) | [`4fab458b…`](https://stellar.expert/explorer/testnet/tx/4fab458b73b36324d8e53d58392ea3e0592c77d5ebfd3b80045a5393fa385001) |
+| Create market #8 (last of 9) | [`ba9cb7dd…`](https://stellar.expert/explorer/testnet/tx/ba9cb7dd5b0a900c25399d759ed0c5c55a6024a9a1fec63ddae1b5e219004b29) |
+| Seed trade: buy, moving the odds off 50% | [`aba20aa2…`](https://stellar.expert/explorer/testnet/tx/aba20aa27d06f8330aeaca3a61a7014370301f7f6f3ef5f75f4be16616cb2ed6) |
+
+v2 markets close at midnight on New Year's Eve, so resolve and claim can't happen on them before then.
+The full lifecycle, including a guard rejection and a successful resolve, ran on v1:
+
+**v1 deployment:** these are from the v1 deployment (market `CAY2KFSZ…34PR`, guard `CBE2MQ7I…4N3V`, tUSD `CB4SCEG3…32K5`),
 which ran the full lifecycle on testnet. v2 adds the per-market guard snapshot and two-step admin transfer.
 
 | Action | Tx |
@@ -215,4 +227,4 @@ docs/            PLAN.md, ORACLES.md (verified oracle interfaces), DESIGN.md (me
 
 ## License
 
-MIT
+[MIT](LICENSE)
