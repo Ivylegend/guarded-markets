@@ -2,6 +2,7 @@
 
 > **Testnet only. Unaudited. Do not use with real funds.**
 
+**Live app:** https://guarded-markets.vercel.app (Stellar testnet)
 **Repository:** https://github.com/Ivylegend/guarded-markets
 
 Binary price markets on Soroban: *"Will XLM be at or above $0.119 at time T?"* You buy YES or NO with

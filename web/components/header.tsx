@@ -144,7 +144,8 @@ export function Header() {
             <button onClick={connect} disabled={!ready} className="btn-primary whitespace-nowrap">
               {ready ? (
                 <>
-                  Connect<span className="hidden sm:inline">&nbsp;wallet</span>
+                  <span className="sm:hidden">Connect</span>
+                  <span className="hidden sm:inline">Connect wallet</span>
                 </>
               ) : (
                 "Loading…"
